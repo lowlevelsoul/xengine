@@ -19,7 +19,7 @@ static render_window_metal_t theWindow;
 static bool isWindowCreated = false;
 
 /*==========================================================================================================*/
-void RenderWindow_Create( render_params_t* params ) {
+X_API void RenderWindow_Create( render_params_t* params ) {
     if ( isWindowCreated ) {
         return;
     }
@@ -41,7 +41,7 @@ void RenderWindow_Create( render_params_t* params ) {
 }
 
 /*==========================================================================================================*/
-void RenderWindow_Destroy( void ) {
+X_API void RenderWindow_Destroy( void ) {
     if ( !isWindowCreated ) {
         return;
     }
@@ -52,7 +52,7 @@ void RenderWindow_Destroy( void ) {
 }
 
 /*==========================================================================================================*/
-render_window_t* Render_GetWindow( void ) {
+X_API render_window_t* Render_GetWindow( void ) {
     if ( !isWindowCreated ) {
         return NULL;
     }
@@ -61,13 +61,28 @@ render_window_t* Render_GetWindow( void ) {
 }
 
 /*==========================================================================================================*/
-void* RenderWindow_GetNativeHandle() {
+X_API void * RenderWindow_GetNativeHandle() {
     NSWindow* nsWindow = glfwGetCocoaWindow( theWindow.window );
     return ( __bridge void* )nsWindow;
 }
 
 /*==========================================================================================================*/
-bool RenderWindow_PumpEvents( render_window_t* window ) {
+X_API void RenderWindow_GetSizeScaled( render_window_t* self_, uint32_t * width, uint32_t * height ) {
+    GLFWwindow* window = ( ( render_window_metal_t* )self_ )->window;
+    int w, h;
+
+    glfwGetFramebufferSize( window, &w, &h );
+    if ( width != NULL ) {
+        *width = ( uint32_t )w;
+    }
+
+    if ( height != NULL ) {
+        *height = ( uint32_t )h;
+    }
+}
+
+/*==========================================================================================================*/
+X_API bool RenderWindow_PumpEvents( render_window_t* window ) {
     if ( !isWindowCreated )
         return false;
 

@@ -17,8 +17,10 @@ typedef struct render_pass_s {
     void ( *Initialise )( struct render_pass_s* self_ );
     void ( *Finalise )( struct render_pass_s* self_ );
     void ( *Render )( struct render_pass_s* self_, struct render_pass_s* prevPass, batch_cmd_scene3d_t* scene );
-    
-    render_gpu_fence_t * fence;
+    void ( *WindowResize )( struct render_pass_s* self_, uint32_t width, uint32_t height );
+
+    const char* passName;
+    render_gpu_fence_t* fence;
     bool isFenceValid;
 } render_pass_t;
 
@@ -26,16 +28,17 @@ typedef struct render_pass_s {
     static void prefix##_Initialise( struct render_pass_s* self_ );                                                    \
     static void prefix##_Finalise( struct render_pass_s* self_ );                                                      \
     static void prefix##_Render( struct render_pass_s* self_, struct render_pass_s* prevPass,                          \
-                                 batch_cmd_scene3d_t* scene );                                                            \
+                                 batch_cmd_scene3d_t* scene );                                                         \
+    static void prefix##_WindowResized( struct render_pass_s* self_, uint32_t width, uint32_t height );                \
     static struct_type name##PassInst = { .super.Initialise = prefix##_Initialise,                                     \
                                           .super.Finalise = prefix##_Finalise,                                         \
-                                          .super.Render = prefix##_Render };                                           \
+                                          .super.Render = prefix##_Render,                                             \
+                                          .super.WindowResize = prefix##_WindowResized,                                \
+                                          .super.passName = #name };                                                   \
     render_pass_t* name##Pass = &name##PassInst.super;
 
 #define RENDER_PASS_EXTERN( name ) extern render_pass_t* name##Pass;
 
 #define RenderPass_Get( type, self_ ) ( ( type* )( self_ ) )
-
-    
 
 #endif // XE_RENDER_SHARED_H

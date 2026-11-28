@@ -20,7 +20,19 @@ render_metal_t renderLocal;
 static bool isRenderCreated = false;
 MTLClearColor color;
 
+static const gbuffer_target_info_t GBUFFER_TARGET_INFO[] = {
+    { .target= GBUFFER_TARGET_COLOUR, .format=MTLPixelFormatRGBA8Unorm },
+    { .target=GBUFFER_TARGET_DEPTH, .format=MTLPixelFormatDepth32Float_Stencil8 },
+    { .target=GBUFFER_TARGET_MATERIAL, .format=MTLPixelFormatR32Sint },
+    { .target=GBUFFER_TARGET_COUNT }
+};
+
 static void Render_CreateSwapchain( render_params_t* params );
+static void Render_CreateGBuffer( uint32_t width, uint32_t height , const gbuffer_target_info_t * gbufferInfo );
+static bool Render_DidWindowResolutionChange(void);
+static void Render_AddRenderPass( render_pass_t* pass );
+
+RENDER_PASS_EXTERN( CopyBuffers )
 
 /*==========================================================================================================*/
 void Render_Initialise( render_params_t* params ) {
@@ -28,13 +40,35 @@ void Render_Initialise( render_params_t* params ) {
     if ( isRenderCreated == true ) {
         return;
     }
+    
+    Sys_PrintCat( "Render", "Initialise");
+    Sys_PrintCat( "Render", "  Display Width : %i", params->width );
+    Sys_PrintCat( "Render", "  Display Height : %i", params->height );
+    Sys_PrintCat( "Render", "  Fullescreen : %s", ( params->fullscreen == true ) ? "yes" : "no" );
+    
+    renderLocal.currWindowWidth = params->width;
+    renderLocal.currWindowHeight = params->height;
+    
+    @autoreleasepool {
+        
+        renderLocal.device = MTLCreateSystemDefaultDevice();
+        
+        RenderWindow_Create( params );
+        
+        Sys_PrintCat( "Render", "  Creating pools");
+        
+        RenderHeapPool_Initialise( &renderLocal.gpuHeapPool, params->renderMemHeapSize, MTLStorageModePrivate, MTLCPUCacheModeDefaultCache, MTLHazardTrackingModeTracked );
+        RenderHeapPool_Initialise( &renderLocal.commonHeapPool, params->renderMemHeapSize, MTLStorageModeShared, MTLCPUCacheModeDefaultCache, MTLHazardTrackingModeTracked );
 
-    renderLocal.device = MTLCreateSystemDefaultDevice();
-
-    RenderWindow_Create( params );
-    Render_CreateSwapchain( params );
-
-    color = MTLClearColorMake( 0, 0, 0, 1 );
+        Sys_PrintCat( "Render", "  Creating swap chain");
+        Render_CreateSwapchain( params );
+        
+        Render_CreateGBuffer( params->width, params->height, GBUFFER_TARGET_INFO );
+        
+        color = MTLClearColorMake( 0, 0, 0, 1 );
+    }
+    
+    Sys_PrintCat( "Render", "Done");
 }
 
 /*==========================================================================================================*/
@@ -43,6 +77,42 @@ void Render_Finalise( void ) {
     if ( isRenderCreated ) {
         isRenderCreated = false;
     }
+}
+
+/*==========================================================================================================*/
+void Render_AddRenderPass( render_pass_t* pass ) {
+    Sys_FatalErrorOn( pass == NULL, "Render_AddRenderPass called with NULL pass" );
+    Sys_FatalErrorOn( renderLocal.numPasses >= RENDER_MAX_NUM_PASSES, "Exceeded maximum number of render passes" );
+    
+    Sys_PrintCat( "Render", "  Adding render pass: %s", pass->passName );
+    renderLocal.passes[ renderLocal.numPasses++ ] = pass;
+
+}
+
+/*==========================================================================================================*/
+void Render_CreateGBuffer( uint32_t width, uint32_t height , const gbuffer_target_info_t * gbufferInfo ) {
+    Sys_PrintCat( "Render", "  Creating gbuffers");
+    
+    @autoreleasepool {
+        
+        for( uint32_t i = 0; gbufferInfo[ i ].target != GBUFFER_TARGET_COUNT; ++i ) {
+            MTLTextureDescriptor * texDesc = [ [ MTLTextureDescriptor alloc ] init ];
+            texDesc.width = width;
+            texDesc.height = height;
+            texDesc.pixelFormat = gbufferInfo[ i ].format;
+            texDesc.storageMode = MTLStorageModePrivate;
+            
+            renderLocal.gbuffer.targets[ gbufferInfo[ i ].target ] = RenderHeapPool_CreateTexture( &renderLocal.gpuHeapPool, texDesc );
+        }
+    }
+}
+
+/*==========================================================================================================*/
+bool Render_DidWindowResolutionChange(void) {
+    uint32_t width, height;
+    RenderWindow_GetSizeScaled( Render_GetWindow(), &width, &height );
+
+    return ( width != renderLocal.currWindowWidth || height != renderLocal.currWindowHeight );
 }
 
 /*==========================================================================================================*/
@@ -118,12 +188,30 @@ X_API void Render_DidUpdateFence( render_gpu_fence_t * fence ) {
     renderLocal.lastPassFence = fence;
     renderLocal.lastPassHadFence = true;
 }
-
-
 /*==========================================================================================================*/
 X_API void Render_SubmitScene( batch_cmd_scene_t* scene ) {
 
     @autoreleasepool {
+
+        /* Check to see if the window size/resolution changed since the last frame. If it did, 
+           we'll resize the gbuffers and notify the render passes of the new window size.
+           Note: We can resize replace the gebuffer target textures without worrying if
+                 the old ones are currently in use as Metal will handle retaining and 
+                 disposing them as needed. 
+        */
+        if ( Render_DidWindowResolutionChange() ) {
+            uint32_t width, height;
+            RenderWindow_GetSizeScaled( Render_GetWindow(), &width, &height );
+
+            Sys_PrintCat("Render", "Resizing gbuffers due to window resolution change: %ux%u", width, height );
+
+            Render_CreateGBuffer( width, height, GBUFFER_TARGET_INFO );
+
+            for ( uint32_t passIndex = 0; passIndex != renderLocal.numPasses; ++passIndex ) {
+                render_pass_t * pass = renderLocal.passes[ passIndex ];
+                pass->WindowResize( pass, width, height );
+            }
+        }
 
         dispatch_semaphore_wait( renderLocal.inflightSem, DISPATCH_TIME_FOREVER );
 

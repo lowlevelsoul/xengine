@@ -74,6 +74,16 @@ static bool RenderHeapPool_FindAvailPoolForBuffer( heap_pool_t* self_, size_t* p
 }
 
 /*==========================================================================================================*/
+static bool RenderHeapPool_FindAvailPoolForTexture( heap_pool_t* self_, size_t* poolIndexOut, MTLTextureDescriptor * texDesc ) {
+    if ( self_->numHeaps == 0 ) {
+        return false;
+    }
+    
+    MTLSizeAndAlign layout = [renderLocal.device heapTextureSizeAndAlignWithDescriptor: texDesc ];
+    return RenderHeapPool_FindAvailPool( self_, poolIndexOut, &layout );
+}
+
+/*==========================================================================================================*/
 void RenderHeapPool_Initialise( heap_pool_t* self_, size_t heapSize, MTLStorageMode storageMode,
                                 MTLCPUCacheMode cacheMode, MTLHazardTrackingMode hazardTrackingMode ) {
     if ( self_->isCreated ) {
@@ -135,7 +145,14 @@ id<MTLBuffer> RenderHeapPool_CreateBuffer( heap_pool_t* self_, NSUInteger length
 id<MTLTexture> RenderHeapPool_CreateTexture( heap_pool_t* self_, MTLTextureDescriptor* descriptor ) {
     Sys_FatalErrorOn( !self_->isCreated, "RenderHeapPool_CreateTexture called before heap pool was initialised" );
 
-    id<MTLHeap> heap = RenderHeapPool_GetHeap( self_ );
+    bool foundHeap = RenderHeapPool_FindAvailPoolForTexture( self_, &self_->lastSuccessfulHeapIndex, descriptor );
+    if ( foundHeap == false ) {
+        RenderHeapPool_CreateHeap( self_, self_->heapSize );
+        self_->lastSuccessfulHeapIndex = self_->numHeaps - 1;
+    }
+
+    id<MTLHeap> heap = self_->heaps[ self_->lastSuccessfulHeapIndex ];
+    
     id<MTLTexture> texture = [heap newTextureWithDescriptor:descriptor];
     return texture;
 }

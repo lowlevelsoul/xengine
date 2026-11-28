@@ -25,6 +25,7 @@ X_API bool RenderWindow_PumpEvents( render_window_t* window );
 /* Render Window */
 X_API render_window_t* Render_GetWindow( void );
 X_API void* RenderWindow_GetNativeHandle( void );
+X_API void RenderWindow_GetSizeScaled( render_window_t* self_, uint32_t * width, uint32_t * height );
 
 /* Rendering */
 X_API void Render_SubmitScene( batch_cmd_scene_t* scene );

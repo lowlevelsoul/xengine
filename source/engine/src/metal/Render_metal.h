@@ -26,6 +26,22 @@ typedef struct buffer_write_request_s {
     uint64_t canDisposeSrcBuffer : 1;
 } buffer_write_request_t;
 
+typedef enum gbuffer_target_e {
+    GBUFFER_TARGET_COLOUR,
+    GBUFFER_TARGET_DEPTH,
+    GBUFFER_TARGET_MATERIAL,
+    GBUFFER_TARGET_COUNT,
+} gbuffer_target_e;
+
+typedef struct gbuffer_s {
+    id<MTLTexture> targets[ GBUFFER_TARGET_COUNT ];
+} gbuffer_t;
+
+typedef struct gbuffer_target_info_s {
+    gbuffer_target_e        target;
+    MTLPixelFormat          format;
+} gbuffer_target_info_t;
+
 MPMC_QUEUE_DEFINE( BufferWriteQueue, buffer_write_request_t, 2048 )
 
 #define RENDER_MAX_NUM_PASSES 64
@@ -52,6 +68,10 @@ typedef struct render_metal_s {
     dispatch_semaphore_t inflightSem;
     uint32_t maxInflightFrames;
     uint32_t currBufferIndex;
+    uint32_t currWindowWidth;
+    uint32_t currWindowHeight;
+    
+    gbuffer_t   gbuffer;
     
     render_gpu_fence_t * lastPassFence;
     bool lastPassHadFence;
