@@ -58,6 +58,12 @@
 		1A7F834330B75BC300BDFD28 /* Array.c in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F833930B75BC300BDFD28 /* Array.c */; };
 		1A7F834430B75BC300BDFD28 /* Render.c in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F833D30B75BC300BDFD28 /* Render.c */; };
 		1A7F834730B7625C00BDFD28 /* RenderPass_CopyBuffers.m in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F834530B7625C00BDFD28 /* RenderPass_CopyBuffers.m */; };
+		1A7F839830BB08AD00BDFD28 /* RenderPass_Simple3d.m in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F839630BB08AD00BDFD28 /* RenderPass_Simple3d.m */; };
+		1A7F839930BB08AD00BDFD28 /* RenderPass_Transform.m in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F839730BB08AD00BDFD28 /* RenderPass_Transform.m */; };
+		1A7F83E430BB658000BDFD28 /* Present.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F83DE30BB658000BDFD28 /* Present.metal */; };
+		1A7F83E530BB658000BDFD28 /* Simple3d.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F83E030BB658000BDFD28 /* Simple3d.metal */; };
+		1A7F83E630BB658000BDFD28 /* Transform.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F83E230BB658000BDFD28 /* Transform.metal */; };
+		1A7F83E730BB658000BDFD28 /* SkinTransform.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F83E130BB658000BDFD28 /* SkinTransform.metal */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -338,6 +344,14 @@
 		1A7F833D30B75BC300BDFD28 /* Render.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = Render.c; sourceTree = "<group>"; };
 		1A7F833E30B75BC300BDFD28 /* Render_shared.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Render_shared.h; sourceTree = "<group>"; };
 		1A7F834530B7625C00BDFD28 /* RenderPass_CopyBuffers.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RenderPass_CopyBuffers.m; sourceTree = "<group>"; };
+		1A7F839630BB08AD00BDFD28 /* RenderPass_Simple3d.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RenderPass_Simple3d.m; sourceTree = "<group>"; };
+		1A7F839730BB08AD00BDFD28 /* RenderPass_Transform.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RenderPass_Transform.m; sourceTree = "<group>"; };
+		1A7F83DE30BB658000BDFD28 /* Present.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Present.metal; sourceTree = "<group>"; };
+		1A7F83DF30BB658000BDFD28 /* SharedTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SharedTypes.h; sourceTree = "<group>"; };
+		1A7F83E030BB658000BDFD28 /* Simple3d.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Simple3d.metal; sourceTree = "<group>"; };
+		1A7F83E130BB658000BDFD28 /* SkinTransform.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = SkinTransform.metal; sourceTree = "<group>"; };
+		1A7F83E230BB658000BDFD28 /* Transform.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Transform.metal; sourceTree = "<group>"; };
+		1A7F83E830BB659300BDFD28 /* ShaderEnums.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ShaderEnums.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -748,10 +762,11 @@
 			children = (
 				1A7F833330B2E55500BDFD28 /* Render_metal.h */,
 				1A7F833430B2E55500BDFD28 /* RenderHeapPool_metal.h */,
+				1A7F831430AF80A600BDFD28 /* Render_metal.m */,
 				1A7F833530B2E55500BDFD28 /* RenderHeapPool_metal.m */,
 				1A7F822B30AECA0200BDFD28 /* RenderWindow_metal.m */,
-				1A7F831430AF80A600BDFD28 /* Render_metal.m */,
 				1A7F834630B7625C00BDFD28 /* passes */,
+				1A7F83E330BB658000BDFD28 /* shaders */,
 			);
 			path = metal;
 			sourceTree = "<group>";
@@ -876,9 +891,24 @@
 		1A7F834630B7625C00BDFD28 /* passes */ = {
 			isa = PBXGroup;
 			children = (
+				1A7F839630BB08AD00BDFD28 /* RenderPass_Simple3d.m */,
+				1A7F839730BB08AD00BDFD28 /* RenderPass_Transform.m */,
 				1A7F834530B7625C00BDFD28 /* RenderPass_CopyBuffers.m */,
 			);
 			path = passes;
+			sourceTree = "<group>";
+		};
+		1A7F83E330BB658000BDFD28 /* shaders */ = {
+			isa = PBXGroup;
+			children = (
+				1A7F83E830BB659300BDFD28 /* ShaderEnums.h */,
+				1A7F83DE30BB658000BDFD28 /* Present.metal */,
+				1A7F83DF30BB658000BDFD28 /* SharedTypes.h */,
+				1A7F83E030BB658000BDFD28 /* Simple3d.metal */,
+				1A7F83E130BB658000BDFD28 /* SkinTransform.metal */,
+				1A7F83E230BB658000BDFD28 /* Transform.metal */,
+			);
+			path = shaders;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1099,6 +1129,8 @@
 				1A7F833830B2E55500BDFD28 /* RenderHeapPool_metal.m in Sources */,
 				1A7F834030B75BC300BDFD28 /* Hash.c in Sources */,
 				1A7F834130B75BC300BDFD28 /* BSearch.c in Sources */,
+				1A7F839830BB08AD00BDFD28 /* RenderPass_Simple3d.m in Sources */,
+				1A7F839930BB08AD00BDFD28 /* RenderPass_Transform.m in Sources */,
 				1A7F834230B75BC300BDFD28 /* AtomicString.c in Sources */,
 				1A7F834330B75BC300BDFD28 /* Array.c in Sources */,
 				1A7F834430B75BC300BDFD28 /* Render.c in Sources */,
@@ -1159,6 +1191,10 @@
 			isa = PBXSourcesBuildPhase;
 			files = (
 				1A7F830130AF7F5B00BDFD28 /* Game.c in Sources */,
+				1A7F83E430BB658000BDFD28 /* Present.metal in Sources */,
+				1A7F83E530BB658000BDFD28 /* Simple3d.metal in Sources */,
+				1A7F83E630BB658000BDFD28 /* Transform.metal in Sources */,
+				1A7F83E730BB658000BDFD28 /* SkinTransform.metal in Sources */,
 			);
 		};
 /* End PBXSourcesBuildPhase section */

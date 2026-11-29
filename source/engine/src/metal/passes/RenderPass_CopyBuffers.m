@@ -68,6 +68,6 @@ void CopyBuffers_Render( struct render_pass_s* self_, struct render_pass_s* prev
 }
 
 /*==========================================================================================================*/
-void CopyBuffer_WindowResized( struct render_pass_s* self_, uint32_t width, uint32_t height ) {
+void CopyBuffers_WindowResize( struct render_pass_s* self_, uint32_t width, uint32_t height ) {
     /* Does nothing - we don't care abut the window being rsized */
 }

@@ -33,6 +33,8 @@ static bool Render_DidWindowResolutionChange(void);
 static void Render_AddRenderPass( render_pass_t* pass );
 
 RENDER_PASS_EXTERN( CopyBuffers )
+RENDER_PASS_EXTERN( Transform )
+RENDER_PASS_EXTERN( Simple3d )
 
 /*==========================================================================================================*/
 void Render_Initialise( render_params_t* params ) {
@@ -67,7 +69,11 @@ void Render_Initialise( render_params_t* params ) {
         
         color = MTLClearColorMake( 0, 0, 0, 1 );
     }
-    
+
+    Render_AddRenderPass( CopyBuffersPass );
+    Render_AddRenderPass( TransformPass );
+    Render_AddRenderPass( Simple3dPass );
+
     Sys_PrintCat( "Render", "Done");
 }
 
@@ -87,6 +93,7 @@ void Render_AddRenderPass( render_pass_t* pass ) {
     Sys_PrintCat( "Render", "  Adding render pass: %s", pass->passName );
     renderLocal.passes[ renderLocal.numPasses++ ] = pass;
 
+    pass->Initialise( pass );
 }
 
 /*==========================================================================================================*/
@@ -270,6 +277,19 @@ X_API void Render_SubmitScene( batch_cmd_scene_t* scene ) {
  Render GPU fence management functions
 ==========================================================================================================
 */
+
+/*==========================================================================================================*/
+X_API render_gpu_fence_t* Render_GpuFenceCreate( void ) {
+    render_gpu_fence_t* fence = Mem_CallocType( render_gpu_fence_t, 1 );
+    fence->fence = [ renderLocal.device newFence ];
+    return fence;
+}
+
+/*==========================================================================================================*/
+X_API void Render_GpuFenceDestroy( render_gpu_fence_t* fence ) {
+    fence->fence = nil; 
+    Mem_Free( fence );
+}
 
 /*
 ==========================================================================================================

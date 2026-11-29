@@ -14,6 +14,11 @@ static void Game_Finalise( void );
 static void Game_Think( void );
 static const char * Game_GetTitle( void );
 
+typedef struct game_s {
+    render_model_t model;
+    mat4_t transform;
+} game_t;
+
 /*==========================================================================================================*/
 void Game_Publish( game_interface_t *gameInterface ) {
     gameInterface->GameInitialise = Game_Initialise;
