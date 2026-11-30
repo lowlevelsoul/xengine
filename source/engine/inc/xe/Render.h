@@ -33,6 +33,7 @@ X_API void Render_SubmitScene( batch_cmd_scene_t* scene );
 /* Model */
 X_API void RenderModel_Create( render_model_t* self, uint32_t vertexCount, uint32_t indexCount, uint32_t surfaceCount,
                                uint32_t weightCount );
+X_API void RenderModel_CreateCube( render_model_t* self_, float sizeX, float sizeY, float sizeZ );
 X_API void RenderModel_Destroy( render_model_t* self_ );
 
 /* GPU Buffer */

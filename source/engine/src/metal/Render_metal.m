@@ -10,6 +10,7 @@
 #import "xe/Sys.h"
 #import "xe/Mem.h"
 #import "Render_metal.h"
+#import "metal/shaders/SharedTypes.h"
 #import <Foundation/Foundation.h>
 #import <Cocoa/Cocoa.h>
 
@@ -66,6 +67,12 @@ void Render_Initialise( render_params_t* params ) {
         Render_CreateSwapchain( params );
         
         Render_CreateGBuffer( params->width, params->height, GBUFFER_TARGET_INFO );
+        
+        renderLocal.vertexTransformCapacity = 1024 * 512;
+        renderLocal.indexTransformCapacity = 1024 * 1524;
+        
+        renderLocal.vertexTransformBuffer = Render_GpuBufferCreate( sizeof( TransformVertex ) * renderLocal.vertexTransformCapacity, RENDER_GPU_BUFFER_FLAGS_USAGE_GPU_ONLY );
+        renderLocal.indexTransformBuffer = Render_GpuBufferCreate( sizeof( uint32_t ) * renderLocal.indexTransformCapacity, RENDER_GPU_BUFFER_FLAGS_USAGE_GPU_ONLY );
         
         color = MTLClearColorMake( 0, 0, 0, 1 );
     }

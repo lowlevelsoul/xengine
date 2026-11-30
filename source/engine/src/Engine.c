@@ -18,7 +18,7 @@ typedef struct engine_s {
 
 static engine_t engine;
 static bool engineInitialised = false;
-static void Engine_PublishGame();
+static void Engine_PublishGame(void);
 extern void Game_Publish( game_interface_t* gameInterface );
 
 /*==========================================================================================================*/
@@ -40,7 +40,7 @@ static void Engine_Initialise( void ) {
     renderParams.fullscreen = false;
     renderParams.vsync = true;
     renderParams.maxNumFramesInFlight = 2;
-    renderParams.renderMemHeapSize = 1024 * 1024 * 4;
+    renderParams.renderMemHeapSize = 1024 * 1024 * 128;
 
     Render_Initialise( &renderParams );
 
@@ -99,7 +99,7 @@ static void Engine_Run( void ) {
 }
 
 /*==========================================================================================================*/
-void Engine_PublishGame() {
+void Engine_PublishGame( void ) {
     Game_Publish( &engine.gameInterface );
 }
 

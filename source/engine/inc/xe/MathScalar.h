@@ -145,4 +145,15 @@ INLINE float Scalar_Max( float x, float y ) {
     return fmaxf( x, y );
 }
 
+/*==========================================================================================================*/
+INLINE float Scalar_DegToRad( float x ) {
+    return x * ( XE_PI / 180.0f );
+}
+
+/*==========================================================================================================*/
+INLINE float Scalar_RadToDeg( float x ) {
+    return x * ( 180.0f / XE_PI );
+}
+
+
 #endif
