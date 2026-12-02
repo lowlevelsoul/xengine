@@ -122,17 +122,18 @@ void RB_SubmitModel( render_batch_t* self_, render_model_t* model, const mat4_t*
     const uint32_t surfaceCount = model->drawSurfaceCount;
     render_draw_surface_t* drawSurfaces =
         FrameHeap_Calloc( self_->frameHeap, sizeof( render_draw_surface_t ), surfaceCount );
-    for ( uint32_t i = 0; i < surfaceCount; ++i ) {
-        drawSurfaces[ i ] = model->drawsurfaces[ i ];
-    }
+    Mem_CopyType( drawSurfaces, model->drawsurfaces, render_draw_surface_t, model->drawSurfaceCount );
 
     /* Create the draw model command
        Although this is sort of redundant as we'll be able to draw the 3d scene with a single draw call. We'll keep
        it for now to test rendering as we get the bindless textures ( and materials! ) working step-by-step.
+       But we can use the surfaces ( at least for now ) for the static transform.
     */
     batch_cmd_draw_model_t* cmd = FrameHeap_Calloc( self_->frameHeap, sizeof( batch_cmd_draw_model_t ), 1 );
     cmd->surfaces = drawSurfaces;
     cmd->surfaceCount = surfaceCount;
+    
+    
 
     RB_AppendCmdList( self_->currScene3d->opaqueDrawModelListHead, self_->currScene3d->opaqueDrawModelListTail, cmd );
 
@@ -143,7 +144,7 @@ void RB_SubmitModel( render_batch_t* self_, render_model_t* model, const mat4_t*
     tfCmd->index_buffer = model->geometry.indexBuffer;
     tfCmd->surfaces = drawSurfaces;
     tfCmd->surfaceCount = surfaceCount;
-    Mat4_Concat( &tfCmd->modelViewTransform, &self_->currScene3d->viewMatrix, transform );
+    Mat4_Concat( &tfCmd->modelViewTransform, transform, &self_->currScene3d->viewMatrix );
 
     RB_AppendCmdList( self_->currScene3d->transformListHead, self_->currScene3d->transformListTail, tfCmd );
 }

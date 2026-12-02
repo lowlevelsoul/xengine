@@ -108,6 +108,11 @@ float4 Simple3d_CalculateGlobalLightContrib( half4 diff, half4 spec, float3 surf
     return float4( res );
 }
 
+//==========================================================================================================================================
+fragment float4 Simple3d_FragmentBasic( const VertexOut in [[ stage_in ] ] ) {
+    return float4(1, 1, 1, 1);
+}
+
 
 //==========================================================================================================================================
 fragment float4 Simple3d_FragmentTransformedMaterialArray(  const VertexOut in [ [ stage_in ] ],

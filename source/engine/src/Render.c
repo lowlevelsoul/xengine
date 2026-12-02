@@ -13,12 +13,18 @@
 /* Cube vertices are defined in clockwise order for the front and back face*/
 static const vec3_t CUBE_VERTICES[ 8 ] = {
     { -0.5f, 0.5f, -0.5f }, { 0.5f, 0.5f, -0.5f }, { 0.5f, -0.5f, -0.5f }, { -0.5f, -0.5f, -0.5f },
-    { -0.5f, 0.5f, -0.5f }, { 0.5f, 0.5f, -0.5f }, { 0.5f, -0.5f, -0.5f }, { -0.5f, -0.5f, -0.5f },
+    { -0.5f, 0.5f, 0.5f },  { 0.5f, 0.5f, 0.5f },  { 0.5f, -0.5f, 0.5f },  { -0.5f, -0.5f, 0.5f },
 };
 
-/* Cube indices are defined in each triangle in counter-clockwise order */
-static const uint32_t CUBE_INDICES[ 36 ] = { 0, 1, 2, 2, 3, 0, 4, 5, 6, 6, 7, 4, 0, 4, 7, 7, 3, 0,
-                                             1, 5, 6, 6, 2, 1, 0, 1, 5, 5, 4, 0, 3, 2, 6, 6, 7, 3 };
+/* Each face is counter-clockwise when viewed from outside the cube. */
+static const uint32_t CUBE_INDICES[ 36 ] = {
+    0, 1, 2, 2, 3, 0, /* -Z */
+    4, 6, 5, 6, 4, 7, /* +Z */
+    0, 3, 7, 7, 4, 0, /* -X */
+    1, 5, 6, 6, 2, 1, /* +X */
+    0, 4, 5, 5, 1, 0, /* +Y */
+    3, 2, 6, 6, 7, 3, /* -Y */
+};
 
 /*==========================================================================================================*/
 void RenderParams_Initialise( render_params_t* params ) {
@@ -60,6 +66,9 @@ X_API void RenderModel_Create( render_model_t* self_, uint32_t vertexCount, uint
         self_->geometry.weightBuffer =
             Render_GpuBufferCreate( self_->geometry.weightDataSize, RENDER_GPU_BUFFER_FLAGS_USAGE_GPU_ONLY );
     }
+
+    Sys_Assert( surfaceCount < RENDER_MODEL_DRAW_SURFACE_MAX );
+    self_->drawSurfaceCount = surfaceCount;
 }
 
 /*==========================================================================================================*/
@@ -82,7 +91,7 @@ X_API void RenderModel_Destroy( render_model_t* self_ ) {
 
 /*==========================================================================================================*/
 X_API void RenderModel_CreateCube( render_model_t* self_, float sizeX, float sizeY, float sizeZ ) {
-    RenderModel_Create( self_, 8, 36, 6, 0 );
+    RenderModel_Create( self_, 8, 36, 1, 0 );
 
     render_static_vertex_t vertices[ 8 ];
     Mem_Zero( vertices, sizeof( vertices ) );
@@ -131,4 +140,8 @@ X_API void RenderModel_CreateCube( render_model_t* self_, float sizeX, float siz
 
     Render_GpuBuffer_QueueWrite( self_->geometry.vertexBuffer, vertexTransferBuffer, 0, true );
     Render_GpuBuffer_QueueWrite( self_->geometry.indexBuffer, indexTransferBuffer, 0, true );
+
+    render_draw_surface_t* surf = &self_->drawsurfaces[ 0 ];
+    surf->indexCount = 36;
+    surf->vertexCount = 8;
 }

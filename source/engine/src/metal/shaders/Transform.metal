@@ -64,6 +64,6 @@ kernel void Transform_Index( device uint *                           indicesOut 
                              constant VertexOffset &                 vertexOffset      [[ buffer( BITransformIndex_VertexOffset ) ]],
                              uint                                    index             [[ thread_position_in_grid ]] ) {
     
-
+    indicesOut[ index ] = indicesIn[ index ] + vertexOffset.offset;
 }
      

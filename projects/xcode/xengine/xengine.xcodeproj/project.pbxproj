@@ -64,6 +64,7 @@
 		1A7F83E530BB658000BDFD28 /* Simple3d.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F83E030BB658000BDFD28 /* Simple3d.metal */; };
 		1A7F83E630BB658000BDFD28 /* Transform.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F83E230BB658000BDFD28 /* Transform.metal */; };
 		1A7F83E730BB658000BDFD28 /* SkinTransform.metal in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F83E130BB658000BDFD28 /* SkinTransform.metal */; };
+		1A7F83EB30BFED8700BDFD28 /* RenderPass_Present.m in Sources */ = {isa = PBXBuildFile; fileRef = 1A7F83EA30BFED8700BDFD28 /* RenderPass_Present.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -352,6 +353,7 @@
 		1A7F83E130BB658000BDFD28 /* SkinTransform.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = SkinTransform.metal; sourceTree = "<group>"; };
 		1A7F83E230BB658000BDFD28 /* Transform.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Transform.metal; sourceTree = "<group>"; };
 		1A7F83E830BB659300BDFD28 /* ShaderEnums.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ShaderEnums.h; sourceTree = "<group>"; };
+		1A7F83EA30BFED8700BDFD28 /* RenderPass_Present.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RenderPass_Present.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -891,6 +893,7 @@
 		1A7F834630B7625C00BDFD28 /* passes */ = {
 			isa = PBXGroup;
 			children = (
+				1A7F83EA30BFED8700BDFD28 /* RenderPass_Present.m */,
 				1A7F839630BB08AD00BDFD28 /* RenderPass_Simple3d.m */,
 				1A7F839730BB08AD00BDFD28 /* RenderPass_Transform.m */,
 				1A7F834530B7625C00BDFD28 /* RenderPass_CopyBuffers.m */,
@@ -1129,6 +1132,7 @@
 				1A7F833830B2E55500BDFD28 /* RenderHeapPool_metal.m in Sources */,
 				1A7F834030B75BC300BDFD28 /* Hash.c in Sources */,
 				1A7F834130B75BC300BDFD28 /* BSearch.c in Sources */,
+				1A7F83EB30BFED8700BDFD28 /* RenderPass_Present.m in Sources */,
 				1A7F839830BB08AD00BDFD28 /* RenderPass_Simple3d.m in Sources */,
 				1A7F839930BB08AD00BDFD28 /* RenderPass_Transform.m in Sources */,
 				1A7F834230B75BC300BDFD28 /* AtomicString.c in Sources */,

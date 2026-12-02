@@ -19,6 +19,7 @@ typedef struct game_s {
     render_model_t model;
     mat4_t transform;
     render_batch_t * renderBatch;
+    float angle;
 } game_t;
 
 game_t game;
@@ -40,6 +41,8 @@ static void Game_Initialise( void ) {
     game.renderBatch = RB_Create( 1024 * 1024 * 8 );
     
     RenderModel_CreateCube( &game.model, 2, 2, 2 );
+    
+    game.angle = 0;
 }
 
 /*==========================================================================================================*/
@@ -48,6 +51,10 @@ static void Game_Finalise( void ) {
 
 /*==========================================================================================================*/
 static void Game_Think( void ) {
+    game.angle += 90.0f * 0.016f;
+    while ( game.angle > 360.0f ) {
+        game.angle -= 360.0f;
+    }
     
     Game_Draw();
 }
@@ -64,7 +71,7 @@ void Game_Draw(void) {
     Mat4_SetPerspectiveLH( &projMat, Scalar_DegToRad( 80.0f ), aspect, 1, 500 );
     
     mat4_t viewMat;
-    vec3_t eye = { 0, 0, -8 };
+    vec3_t eye = { 0, 0, -3 };
     vec3_t target = { 0, 0, 0 };
     vec3_t up = { 0, 1, 0 };
     Mat4_SetLookAtLH( &viewMat, &eye, &target, &up );
@@ -77,6 +84,9 @@ void Game_Draw(void) {
     
     mat4_t transform;
     Mat4_SetIdentity( &transform );
+    vec3_t axis = {0, 1, 0};
+    Mat4_SetRotationAA( &transform, &axis, Scalar_DegToRad( game.angle) );
+
     
     batch_cmd_scene_t  * cmdScene = RB_BeginScene( game.renderBatch );
     {

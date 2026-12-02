@@ -22,6 +22,8 @@ X_API void Mem_Set( void* ptr, int value, size_t size );
 X_API void Mem_Copy( void* dest, const void* src, size_t size );
 X_API void Mem_Zero( void* ptr, size_t size );
 
+#define Mem_CopyType( dst, src, type, count ) Mem_Copy( dst, src, sizeof( type ) * count )
+
 #define Mem_CallocType( type, count ) ( ( type* )Mem_Calloc( sizeof( type ), count ) )
 
 #endif // __MEM_H__

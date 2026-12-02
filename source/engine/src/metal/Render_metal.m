@@ -36,6 +36,7 @@ static void Render_AddRenderPass( render_pass_t* pass );
 RENDER_PASS_EXTERN( CopyBuffers )
 RENDER_PASS_EXTERN( Transform )
 RENDER_PASS_EXTERN( Simple3d )
+RENDER_PASS_EXTERN( Present )
 
 /*==========================================================================================================*/
 void Render_Initialise( render_params_t* params ) {
@@ -80,6 +81,7 @@ void Render_Initialise( render_params_t* params ) {
     Render_AddRenderPass( CopyBuffersPass );
     Render_AddRenderPass( TransformPass );
     Render_AddRenderPass( Simple3dPass );
+    Render_AddRenderPass( PresentPass );
 
     Sys_PrintCat( "Render", "Done");
 }
@@ -115,6 +117,7 @@ void Render_CreateGBuffer( uint32_t width, uint32_t height , const gbuffer_targe
             texDesc.height = height;
             texDesc.pixelFormat = gbufferInfo[ i ].format;
             texDesc.storageMode = MTLStorageModePrivate;
+            texDesc.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
             
             renderLocal.gbuffer.targets[ gbufferInfo[ i ].target ] = RenderHeapPool_CreateTexture( &renderLocal.gpuHeapPool, texDesc );
         }
