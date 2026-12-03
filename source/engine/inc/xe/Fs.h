@@ -40,4 +40,6 @@ X_API bool FS_EnumDirectoryFiles( const char* path, fs_enum_callback_t callback,
 X_API bool FS_EnumDirectories( const char* path, fs_enum_callback_t callback, void* userData );
 X_API bool FS_MatchFilter( const char* fileName, const char* filter );
 
+X_API str_t FS_ReadTextFile( file_t* file );
+
 #endif // XE_FS_H

@@ -50,3 +50,24 @@ X_API bool FS_MatchFilter( const char* fileName, const char* filter ) {
 
     return false;
 }
+
+
+/*==========================================================================================================*/
+X_API str_t FS_ReadTextFile( file_t* file ) {
+    if ( !file ) {
+        return NULL;
+    }
+
+    uint64_t size = Fs_FileSize( file );
+
+    str_t content = NULL;
+    Str_Resize( &content, (size_t)size );
+    if ( !content ) {
+        return NULL;
+    }
+
+    size_t read = Fs_Read( file, content, (size_t)size );
+    content[ read ] = '\0';
+
+    return content;
+}
