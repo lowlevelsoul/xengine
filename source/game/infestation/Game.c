@@ -71,7 +71,7 @@ void Game_Draw(void) {
     Mat4_SetPerspectiveLH( &projMat, Scalar_DegToRad( 80.0f ), aspect, 1, 500 );
     
     mat4_t viewMat;
-    vec3_t eye = { 0, 0, -3 };
+    vec3_t eye = { 0, 2, -6 };
     vec3_t target = { 0, 0, 0 };
     vec3_t up = { 0, 1, 0 };
     Mat4_SetLookAtLH( &viewMat, &eye, &target, &up );
