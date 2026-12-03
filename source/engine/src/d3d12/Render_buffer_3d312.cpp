@@ -9,8 +9,8 @@
 #include "xe/Mem.h"
 
 /*==========================================================================================================*/
-X_API render_gpu_buffer_t* Render_GpuBufferCreate( size_t size, uint64_t usage ) {
-    if ( !renderLocal.memoryAllocator || !size || ( usage & ~( uint64_t )RENDER_GPU_BUFFER_USAGE_GPU_ONLY ) ) {
+X_API render_gpu_buffer_t* Render_GpuBufferCreate( size_t size, uint64_t flags ) {
+    if ( !renderLocal.memoryAllocator || !size ) {
         Sys_PrintCat( "ERROR", "Cannot create D3D12 buffer: invalid size, usage, or renderer unavailable." );
         return NULL;
     }
@@ -23,7 +23,7 @@ X_API render_gpu_buffer_t* Render_GpuBufferCreate( size_t size, uint64_t usage )
 
     Mem_Zero( buffer, sizeof( *buffer ) );
     buffer->size = size;
-    buffer->gpuOnly = ( usage & RENDER_GPU_BUFFER_USAGE_GPU_ONLY ) != 0;
+    buffer->gpuOnly = ( flags & RENDER_GPU_BUFFER_FLAGS_USAGE_GPU_ONLY ) != 0;
     buffer->state = buffer->gpuOnly ? D3D12_RESOURCE_STATE_COMMON : D3D12_RESOURCE_STATE_GENERIC_READ;
 
     D3D12MA::ALLOCATION_DESC allocationDesc = {};
