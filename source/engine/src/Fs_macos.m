@@ -120,6 +120,19 @@ static int32_t MacFile_Flush( file_t* file ) {
 }
 
 /*==========================================================================================================*/
+static uint64_t MacFile_Length( struct file_s * file ) {
+    @autoreleasepool {
+        unsigned long long offset;
+        [ MacFile_Handle( file ) getOffset:&offset error:nil ];
+        [ MacFile_Handle( file ) seekToEndOfFile ];
+        unsigned long long endOffset;
+        [ MacFile_Handle( file ) getOffset:&endOffset error:nil ];
+        [ MacFile_Handle( file ) seekToOffset: offset error: nil ];
+        return endOffset;
+    }
+}
+
+/*==========================================================================================================*/
 X_API void FS_Initialise( void ) {
     pthread_rwlock_wrlock( &fs_lock );
     if ( fs_initialized ) {
@@ -283,6 +296,7 @@ X_API file_t* FS_OpenFile( const char* path, const char* mode ) {
         file->base.seek = MacFile_Seek;
         file->base.tell = MacFile_Tell;
         file->base.flush = MacFile_Flush;
+        file->base.length = MacFile_Length;
         return &file->base;
     }
 }

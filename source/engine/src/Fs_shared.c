@@ -58,7 +58,7 @@ X_API str_t FS_ReadTextFile( file_t* file ) {
         return NULL;
     }
 
-    uint64_t size = Fs_FileSize( file );
+    uint64_t size = FS_FileLength( file );
 
     str_t content = NULL;
     Str_Resize( &content, (size_t)size );
@@ -66,7 +66,7 @@ X_API str_t FS_ReadTextFile( file_t* file ) {
         return NULL;
     }
 
-    size_t read = Fs_Read( file, content, (size_t)size );
+    size_t read = FS_FileRead( file, content, (size_t)size );
     content[ read ] = '\0';
 
     return content;

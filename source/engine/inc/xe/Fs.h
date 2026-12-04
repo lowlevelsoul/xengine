@@ -20,6 +20,7 @@ typedef struct file_s {
     int32_t ( *seek )( struct file_s*, long offset, int origin );
     uint64_t ( *tell )( struct file_s* );
     int32_t ( *flush )( struct file_s* );
+    uint64_t ( *length )( struct file_s * );
 } file_t;
 
 /* Lifecycle changes are synchronized. Operations already resolving a path may finish after finalisation. */
@@ -41,5 +42,29 @@ X_API bool FS_EnumDirectories( const char* path, fs_enum_callback_t callback, vo
 X_API bool FS_MatchFilter( const char* fileName, const char* filter );
 
 X_API str_t FS_ReadTextFile( file_t* file );
+
+INLINE size_t FS_FileRead( file_t * self_, void * buffer, size_t size ) {
+    return self_->read( self_, buffer, size );
+}
+
+INLINE size_t FS_FileWrite( file_t * self_, const void * buffer, size_t size ) {
+    return self_->write( self_, buffer, size );
+}
+
+INLINE size_t FS_FileLength( file_t * self_ ) {
+    return self_->length( self_ );
+}
+
+INLINE int32_t FS_FileSeek( file_t * self_, uint64_t offset, int origin ) {
+    return self_->seek( self_, offset, origin );
+}
+
+INLINE uint64_t FS_FileTell( file_t * self_ ) {
+    return self_->tell( self_ );
+}
+
+INLINE int32_t FS_FileFlush( file_t * self_ ) {
+    return self_->flush( self_ );
+}
 
 #endif // XE_FS_H

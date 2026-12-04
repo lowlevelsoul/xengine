@@ -12,6 +12,7 @@
 #include "xe/Fs.h"
 #include "xe/Sys.h"
 #include "xe/MathLinear.h"
+#include "xe/Mem.h"
 #include "stb_c_lexer.h"
 
 typedef struct md5_vertex_s {
@@ -101,8 +102,6 @@ typedef enum md5_mesh_keywords {
     MD5_MESH_NUMJOINTS,
     MD5_MESH_NUMMESHES,
     MD5_MESH_MESH,
-    MD5_MESH_NAME,
-    MD5_MESH_SHADER,
     MD5_MESH_KEYWORD_INVALID = 0XFFFFFFFF
 
 } md5_mesh_keywords_t;
@@ -121,13 +120,11 @@ static const char * MD5_MESH_KEYWORDS[] = {
     "name",
     "numjoints",
     "nummeshes",
-    "mesh", 
-    "name", 
-    "shader"
+    "mesh"
 };
 
 typedef struct md5_parse_context_s {
-    const char *text;
+    str_t text;
     char tokenBuffer[512];
     stb_lexer lexer;
 
@@ -156,6 +153,7 @@ static bool MD5_ParseJoints( md5_parse_context_t * context );
 static bool MD5_ParseMesh( md5_parse_context_t * context );
 static bool MD5_ParseShader( md5_parse_context_t * context );
 static bool MD5_ParseName( md5_parse_context_t * context );
+static bool MD5_ParseNextToken( md5_parse_context_t * context );
 
 /*==========================================================================================================*/
 bool Mesh_Load( render_model_t *model, const char *filename ) {
@@ -169,7 +167,7 @@ bool Mesh_Load( render_model_t *model, const char *filename ) {
     context->lastMeshIndex = 0;
     context->lastParsePoint = NULL;
 
-    stb_lexer_init( &context->lexer, context->text, context->tokenBuffer, sizeof( context->tokenBuffer ) );
+    stb_c_lexer_init( &context->lexer, context->text, context->text + Str_Length( context->text ), context->tokenBuffer, sizeof( context->tokenBuffer ) );
 
 
     return true;
@@ -181,8 +179,8 @@ void Md5_ModelDestory( md5_model_t *model ) {
         return;
     }
 
-    for ( uint32_t i = 0; i < Array_Md5Mesh_GetSize( model->meshes ); i++ ) {
-        md5_mesh_t * mesh = &model->meshes[i];
+    for ( uint32_t i = 0; i < Array_Md5Mesh_GetSize( &model->meshes ); i++ ) {
+        md5_mesh_t * mesh = Array_Md5Mesh_GetAtIndex( &model->meshes, i );
         Array_Md5Weight_Destroy( &mesh->weights );
         Array_Md5Triangle_Destroy( &mesh->triangles );
         Array_Md5Vertex_Destroy( &mesh->vertices );
@@ -197,21 +195,20 @@ void Md5_ModelDestory( md5_model_t *model ) {
 
 /*==========================================================================================================*/
 void Md5Joint_CalcBodyTransform( md5_joint_t *joint, mat4_t *transform ) {
-    Mat4_Identity( transform );
+    Mat4_SetIdentity( &transform );
 
     vec4_t translate = { joint->pos[ 0], joint->pos[ 1], joint->pos[ 2], 1.0f };
     quat_t rotate;
-
     Quat_SetXyz( &rotate, joint->orient[ 0 ], joint->orient[ 1 ], joint->orient[ 2 ] );
-    Mat4_Translate( transform, &translate );
-    Mat4_Mat4_SetRotationQ( transform, &rotate );
+    
+    Mat4_SetRotationQ( &transform, &rotate );
     transform->rows[3] = translate;
 }
 
 /*==========================================================================================================*/
 int MD5_GetNextToken( md5_parse_context_t *context ) {
     context->lastParsePoint = context->lexer.parse_point;
-    return stb_lexer_get_token( &context->lexer );  
+    return stb_c_lexer_get_token( &context->lexer );
 }
 
 /*==========================================================================================================*/
@@ -244,7 +241,7 @@ void Md5_Parse(md5_parse_context_t * context    ) {
 /*==========================================================================================================*/
 bool MD5_ParseNextToken( md5_parse_context_t * context ) {
     MD5_GetNextToken( context );
-    bool isEof = stb_is_eof( &context->lexer );
+    bool isEof = stb_c_is_eof( &context->lexer );
     if ( isEof == true ) {
         return false;
 
